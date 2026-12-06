@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B2B4D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Abelingua">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Abelingua</title>
+<style>
+:root{--bg:#F2F5FA;--ink:#142033;--mut:#5E6E85;--card:#fff;--line:#E0E6F0;--ok:#1B5FA8;--bad:#D6404E;--okbg:#E3EEFA;--badbg:#FDE9EB;--gold:#9A5B00;--goldbg:#FDF1DB}
+@media (prefers-color-scheme:dark){:root{--bg:#0A1322;--ink:#E7EDF7;--mut:#93A3BC;--card:#111E33;--line:#1F2F49;--ok:#6DB3F2;--okbg:#14284A;--bad:#FF8590;--badbg:#3A1C25;--gold:#F2B759;--goldbg:#2E2615}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#app{height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column}
+@media (min-width:700px){body{background:color-mix(in srgb,var(--ink) 5%,var(--bg))}#app{background:var(--bg);box-shadow:0 0 0 1px var(--line)}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 20px 6px}
+h1{font:700 28px/1 ui-serif,Georgia,serif;margin:0;letter-spacing:-.02em}
+.r{display:flex;align-items:center;gap:8px}
+.chip{font-size:13px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--okbg);color:var(--ok);white-space:nowrap}
+#gear{border:0;background:none;font-size:22px;padding:4px;line-height:1;color:var(--ink)}
+h2{font:600 17px ui-serif,Georgia,serif;margin:20px 0 8px}
+h3{font:600 14px -apple-system,system-ui,sans-serif;color:var(--mut);margin:24px 4px 8px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.view{display:none;flex:1;min-height:0;flex-direction:column}
+.view.on{display:flex}
+.pad{flex:1;overflow-y:auto;padding:8px 20px 28px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;background:none;color:var(--mut);font:600 12px inherit;border-radius:12px}
+nav button span{font-size:21px;line-height:1}
+nav button.on{color:var(--ok)}
+.heroCard{position:relative;overflow:hidden;padding:22px 20px;border-radius:26px;color:#EAF1FA;background:radial-gradient(90% 120% at 100% 0%,#2F7FD0 0%,transparent 62%),linear-gradient(160deg,#0B2B4D,#0A1F3A),#0B2B4D}
+.heroCard .chip{background:rgba(255,255,255,.14);color:#EAF1FA}
+.heroCard h2{font:700 clamp(24px,6.4vw,30px)/1.15 ui-serif,Georgia,serif;margin:14px 0 6px;letter-spacing:-.01em}
+.heroCard p{margin:0 0 18px;opacity:.8;font-size:15px}
+.cta{width:100%;border:0;border-radius:16px;padding:15px;background:#F6B94A;color:#1A2233;font:700 17px -apple-system,system-ui,sans-serif}
+.cta:active{transform:scale(.98)}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:14px 16px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font:inherit}
+.row:last-child{border-bottom:0}
+.row:active{background:var(--okbg)}
+.row b{display:block;font:600 17px/1.2 ui-serif,Georgia,serif}
+.row small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.row::after{content:"›";color:var(--mut);font-size:22px}
+.tip{margin-top:24px;padding:14px 16px;border-radius:18px;background:var(--goldbg);color:var(--ink)}
+.tip b{color:var(--gold);font-size:13px}
+.tip p{margin:4px 0;font:600 18px/1.3 ui-serif,Georgia,serif}
+.tip small{color:var(--mut);font-size:13px}
+#session{flex:1;min-height:0;display:flex;flex-direction:column}
+#setup{display:flex;align-items:center;gap:10px;padding:6px 20px 8px}
+#setup b{font:600 17px ui-serif,Georgia,serif}
+#back{border:0;background:var(--okbg);color:var(--ok);border-radius:99px;padding:7px 14px;font:600 14px -apple-system,system-ui,sans-serif}
+#log{flex:1;overflow-y:auto;padding:8px 20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:11px 15px;border-radius:20px;font:clamp(18px,4.6vw,20px)/1.4 ui-serif,Georgia,serif}
+.msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.me{align-self:flex-end;background:var(--ok);color:var(--bg);border-bottom-right-radius:6px}
+.msg.sys{align-self:center;max-width:100%;padding:2px 8px;font:14px -apple-system,system-ui,sans-serif;color:var(--mut);text-align:center}
+.more{margin-top:8px;border:0;background:var(--okbg);color:var(--ok);border-radius:99px;padding:5px 12px;font:600 13px -apple-system,system-ui,sans-serif}
+.vars{margin-top:6px;font:14px -apple-system,system-ui,sans-serif}
+.v{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px dashed var(--line);padding:7px 0;color:var(--ink);font:inherit}
+.v b{font:600 17px ui-serif,Georgia,serif}
+.v i{color:var(--mut);font-style:normal}
+#retry{margin:4px 20px 8px;padding:14px 16px;border-radius:18px;background:var(--badbg);border:1px solid var(--bad)}
+#retry .t{font:22px/1.35 ui-serif,Georgia,serif;margin-top:2px}
+#retry mark{background:none;color:var(--bad);font-weight:700;text-decoration:underline}
+#retry small{display:block;color:var(--mut);margin-top:6px;font-size:14px}
+.dock{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 20px 14px}
+#interim{color:var(--mut);font-size:14px;min-height:20px}
+.micRow{display:flex;align-items:center;justify-content:center;gap:28px;width:100%}
+#mic{flex:none;width:76px;height:76px;border-radius:50%;border:0;background:var(--ok);color:var(--bg);font-size:30px;box-shadow:0 0 0 7px var(--okbg)}
+#mic.on{background:var(--bad);box-shadow:0 0 0 9px var(--badbg);animation:p 1.2s infinite}
+#kb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px}
+.micRow i{width:44px}
+@keyframes p{50%{box-shadow:0 0 0 16px transparent}}
+@media (prefers-reduced-motion:reduce){#mic.on{animation:none}}
+#txtRow{width:100%}
+select,input{font:16px -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+#txt{width:100%;border-radius:24px;padding:12px 16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font:600 15px -apple-system,system-ui,sans-serif}
+.btn.ghost{background:none;color:var(--bad);border:1px solid var(--bad)}
+.item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;padding:11px 0}
+.item b{font:600 18px ui-serif,Georgia,serif}
+.item s{color:var(--bad);font:17px ui-serif,Georgia,serif}
+.item small{display:block;color:var(--mut);font-size:14px}
+label{display:block;font-size:14px;color:var(--mut);margin:14px 0 4px}
+label+input,label+select{width:100%}
+.muted{color:var(--mut);font-size:14px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));max-width:608px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:14px;font-size:15px;display:none;z-index:5}
+
+#home h3{color:var(--ink);font-weight:700;font-size:15px}
+.heroCard{box-shadow:0 10px 30px -12px rgba(11,43,77,.55)}
+.rows,.grp{box-shadow:0 1px 2px rgba(11,43,77,.05)}
+.pg{margin:6px 0 18px}
+.pg h2{margin:8px 0 2px;font:700 28px/1.1 ui-serif,Georgia,serif;letter-spacing:-.02em}
+.pg p{margin:0;color:var(--mut);font-size:14px}
+.grp{margin:0 0 18px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.gh{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--okbg);border-bottom:1px solid var(--line)}
+.gi{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:var(--ok);color:var(--bg)}
+.gi svg{width:18px;height:18px}
+.gh h3{margin:0;font:700 15px -apple-system,system-ui,sans-serif;color:var(--ink);letter-spacing:-.01em}
+.gh em{margin-left:auto;font-style:normal;font-size:13px;color:var(--mut)}
+.gb .muted{padding:12px 14px;margin:0}
+.ph{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;text-align:left;font:inherit}
+.ph:last-child{border-bottom:0}
+.ph:active{background:var(--okbg)}
+.pb{flex:1;min-width:0}
+.pb b{font:600 18px/1.3 ui-serif,Georgia,serif}
+.pb s{color:var(--bad);font:16px ui-serif,Georgia,serif}
+.pb small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.tag{flex:none;font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.spk{flex:none;color:var(--ok);display:grid}
+.spk svg{width:18px;height:18px}
+nav button svg{width:23px;height:23px}
+#gear svg{width:24px;height:24px}
+#mic svg{width:32px;height:32px}
+#kb svg{width:22px;height:22px;color:var(--ink)}
+#gear,#kb,#mic{display:grid;place-items:center}
+
+.brand{display:flex;align-items:center;gap:9px;font:700 25px/1 ui-serif,Georgia,serif;letter-spacing:-.02em}
+.brand svg{width:36px;height:34px}
+.brand b{color:var(--ok);font-weight:700}
+.lg-b{fill:var(--ok)}.lg-w{fill:#F6B94A}
+#ob{position:fixed;inset:0;z-index:10;background:rgba(8,20,36,.6);display:flex;align-items:flex-end;justify-content:center}
+.obc{width:100%;max-width:640px;background:var(--card);border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));max-height:94%;overflow:auto}
+.obc h2{font:700 26px/1.15 ui-serif,Georgia,serif;margin:14px 0 8px;letter-spacing:-.02em}
+.obc p{margin:0 0 12px;color:var(--mut)}
+.obc ol{margin:0 0 14px;padding-left:22px}
+.obc li{margin:7px 0}
+.obc input{width:100%;margin-bottom:8px}
+.dots{display:flex;gap:6px}
+.dots i{width:22px;height:4px;border-radius:2px;background:var(--line)}
+.dots i.on{background:var(--ok)}
+.obrow{display:flex;gap:10px;margin-top:14px}
+.skip{flex:none;border:0;background:none;color:var(--mut);font:600 15px -apple-system,system-ui,sans-serif;padding:0 10px}
+.cta2{flex:1;border:0;border-radius:14px;padding:14px;background:var(--ok);color:var(--bg);font:700 16px -apple-system,system-ui,sans-serif}
+.tn{display:flex;gap:6px;padding:0 20px 8px;overflow-x:auto}
+.tn button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:99px;padding:6px 13px;font:600 13px -apple-system,system-ui,sans-serif}
+.tn button.on{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+#timer{width:100%;display:flex;align-items:center;gap:12px}
+#tmT{font:700 26px/1 ui-serif,Georgia,serif;font-variant-numeric:tabular-nums;min-width:64px}
+.tmBar{flex:1;height:8px;border-radius:99px;background:var(--okbg);overflow:hidden}
+#tmFill{display:block;height:100%;width:100%;background:var(--ok);border-radius:inherit}
+#timer.low #tmT{color:var(--gold)}
+#timer.low #tmFill{background:#F6B94A}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1 class="brand"><svg viewBox="8 8 48 46" aria-hidden="true"><path class="lg-b" d="M14 18a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H31l-9 8v-8h-2a6 6 0 0 1-6-6z"/><rect class="lg-w" x="20" y="23" width="4" height="8" rx="2"/><rect class="lg-w" x="27" y="18" width="4" height="18" rx="2"/><rect class="lg-w" x="34" y="21" width="4" height="12" rx="2"/><rect class="lg-w" x="41" y="24" width="4" height="6" rx="2"/></svg><span>Abel<b>ingua</b></span></h1>
+    <div class="r"><span class="chip" id="lvl">Nível: descobrindo</span><button id="gear" aria-label="Ajustes"><span data-ic="sliders"></span></button></div>
+  </header>
+  <main>
+    <section class="view on" id="v-chat">
+      <div class="pad" id="home">
+        <div class="heroCard">
+          <span class="chip" id="streak">Hoje: 0 min falando</span>
+          <h2>Você já sabe as palavras. Agora fale.</h2>
+          <p>Converse por voz, receba correção na hora e repita até acertar. Todo dia um pouco.</p>
+          <button class="cta" id="go">Começar agora</button>
+        </div>
+        <h3>Passado, presente e futuro</h3>
+        <div class="rows" id="rowsT"></div>
+        <h3>Mais cenários de entrevista</h3>
+        <div class="rows" id="rowsI"></div>
+        <h3>Conversa do dia a dia</h3>
+        <div class="rows" id="rowsF"></div>
+        <div class="tip" id="tipHome" role="button" tabindex="0"></div>
+      </div>
+      <div id="session" hidden>
+        <div id="setup"><button id="back">‹ Voltar</button><b id="scnTitle"></b></div>
+        <div class="tn" id="tn" role="group" aria-label="Foco de tempo verbal"></div>
+        <div id="log" aria-live="polite"></div>
+        <div id="retry" hidden></div>
+        <div class="dock">
+          <div id="timer" role="timer" aria-label="Tempo restante" hidden><span id="tmT">1:00</span><div class="tmBar"><i id="tmFill"></i></div></div>
+          <div id="txtRow" hidden><input id="txt" placeholder="Escreva em inglês e dê Enter" autocomplete="off" autocapitalize="sentences"></div>
+          <div class="micRow"><i></i><button id="mic" aria-label="Falar"><span data-ic="mic"></span></button><button id="kb" aria-label="Digitar"><span data-ic="kb"></span></button></div>
+          <div id="interim">Toque para falar</div>
+        </div>
+      </div>
+    </section>
+    <section class="view" id="v-vocab"><div class="pad" id="vocab"></div></section>
+    <section class="view" id="v-tips"><div class="pad" id="tips"></div></section>
+    <section class="view" id="v-cfg"><div class="pad">
+      <h2>Ajustes</h2>
+      <label for="key">Chave da API do Gemini (fica só neste aparelho)</label>
+      <input id="key" type="password" autocomplete="off" placeholder="Cole aqui a chave do Google AI Studio">
+      <label for="model">Modelo</label>
+      <input id="model" autocomplete="off" autocapitalize="off">
+      <p class="muted">Se der erro de modelo ou limite, troque por outro Flash ou Flash-Lite disponível no AI Studio.</p>
+      <label for="level">Nível</label>
+      <select id="level"><option value="auto">Detectar automaticamente</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select>
+      <label for="strict">Correções</label>
+      <select id="strict"><option value="all">Corrigir tudo</option><option value="major">Só erros importantes</option></select>
+      <h2>Ajuda</h2>
+      <button class="btn" id="intro">Ver introdução de novo</button>
+      <h2>Dados</h2>
+      <button class="btn ghost" id="wipe">Apagar histórico e caderno</button>
+    </div></section>
+  </main>
+  <nav>
+    <button data-tab="chat" class="on"><span data-ic="chat"></span>Praticar</button>
+    <button data-tab="vocab"><span data-ic="book"></span>Caderno</button>
+    <button data-tab="tips"><span data-ic="bulb"></span>Dicas</button>
+  </nav>
+</div>
+<div id="ob" hidden></div>
+<div id="toast" role="status"></div>
+<script>
+const LV=['A1','A2','B1','B2','C1','C2'];
+const $=s=>document.querySelector(s);
+let S={key:'',model:'gemini-2.5-flash',level:'auto',strict:'all',est:[],vocab:[],errors:[],days:[],secs:{},seen:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem('speak')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('speak',JSON.stringify(S))}catch(e){}};
+
+const MODES={
+  interview:'You are a hiring manager at a tech company in Italy interviewing the learner for a backend developer role (Kotlin/Java, Spring Boot). Run a realistic interview: one question at a time, natural follow-ups based on their answers.',
+  free:'You are a friendly conversation partner having a relaxed role-play chat. Situation: '
+};
+const SCN=[
+  {t:'Tell me about yourself',d:'Apresentação pessoal',m:'interview',f:'Focus on the classic opener: get the learner to give a structured 60-90 second self-introduction, then follow up on it.'},
+  {t:'60-second challenge',d:'Responda sem parar por 1 minuto',m:'interview',timer:60,f:'Ask ONE open interview question the learner can talk about for a full minute without stopping. The app runs a 60-second timer and sends you the speech-recognition transcript of everything they said: ignore missing punctuation and capitalization. After each answer, "reply" gives one short sentence of feedback on content and fluency, then asks them to expand on one point or asks a new open question for another minute. In this scenario, for corrections pick ONLY the single most important mistake and put just that one corrected sentence (max 20 words) in correction.right.'},
+  {t:'Sua história',d:'Passado: o que você já fez',m:'interview',g:'t',tn:'past',f:'Focus on the learner past: previous jobs, projects, achievements and what they learned. Ask questions that need the past simple, present perfect and past continuous.'},
+  {t:'Seu dia a dia',d:'Presente: rotina e trabalho atual',m:'interview',g:'t',tn:'present',f:'Focus on the learner present: current job, daily routine, skills and what they are learning now. Ask questions that need the present simple and present continuous.'},
+  {t:'Seus planos',d:'Futuro: metas e mudança para a Itália',m:'interview',g:'t',tn:'future',f:'Focus on the learner future: plans, goals, moving to Italy and career in five years. Ask questions that need will, going to, present continuous for plans and would like.'},
+  {t:'Technical interview',d:'Kotlin, Spring e arquitetura',m:'interview',f:'Focus on technical questions about backend experience, architecture decisions and debugging stories.'},
+  {t:'Behavioral questions',d:'Método STAR',m:'interview',f:'Focus on behavioral questions and coach the learner to answer with Situation, Task, Action, Result.'},
+  {t:'Salary and offer',d:'Negociar com confiança',m:'interview',f:'Role-play the final stage: the offer, salary expectations, notice period and relocation support.'},
+  {t:'Why Italy?',d:'Motivação para se mudar',m:'interview',f:'Focus on motivation to relocate to Italy, language skills, visa and settling in.'},
+  {t:'At the airport',d:'Check-in e imigração',m:'free',f:'At the airport: check-in, security and immigration.'},
+  {t:'Ordering food',d:'Restaurante e café',m:'free',f:'Ordering food and drinks at a restaurant or café.'},
+  {t:'Renting a flat',d:'Visita e contrato',m:'free',f:'Viewing a flat and talking to the landlord about rent and contract.'},
+  {t:'Small talk',d:'Papo com colegas',m:'free',f:'Small talk with a new coworker on the first day.'},
+  {t:'Surprise me',d:'Tema livre',m:'free',f:'Any everyday topic; pick one and open the chat yourself.'}
+];
+let scn=SCN[0],tense='mix';
+const TR={
+ mix:'Alternate your questions so the learner must use the past, the present and the future in turn (for example: What did you work on? What do you do now? What will you do next?). Watch verb-tense errors closely.',
+ past:'PAST. Ask questions that require past tenses (past simple, present perfect, past continuous) and push the learner to use them correctly.',
+ present:'PRESENT. Ask questions that require the present simple and present continuous and push the learner to use them correctly.',
+ future:'FUTURE. Ask questions that require will, going to, the present continuous for plans, and would like, and push the learner to use them correctly.'
+};
+ const TIPS=[
+ {en:'Ask yourself: did it finish, is it happening now, or is it planned? That chooses the tense.',pt:'Terminou, está acontecendo ou é um plano? Isso escolhe o tempo verbal.'},
+ {en:'Speak in chunks, not single words. Learn "I\'m looking forward to..." as one block.',pt:'Aprenda blocos prontos de frase, não palavras soltas.'},
+ {en:'It\'s okay to pause. Say "Let me think for a second" instead of going silent.',pt:'Pausar é normal. Use uma frase de apoio em vez de ficar em silêncio.'},
+ {en:'Answer first, then give one reason. Short and clear beats long and perfect.',pt:'Responda direto e dê uma razão. Curto e claro vale mais que longo e perfeito.'},
+ {en:'Don\'t translate word by word from Portuguese. Say it the simple way.',pt:'Não traduza palavra por palavra. Diga do jeito simples.'},
+ {en:'Shadowing works: hear a sentence, pause, repeat it with the same rhythm.',pt:'Ouça uma frase, pause e repita com o mesmo ritmo.'},
+ {en:'In interviews, use strong verbs: I led, I built, I improved, I reduced.',pt:'Verbos fortes mostram impacto na entrevista.'},
+ {en:'Use "would" to sound polite: "I would like to..." sounds better than "I want to...".',pt:'"Would" deixa o pedido mais educado.'},
+ {en:'Record yourself for one minute a day, then listen back. You will hear your own progress.',pt:'Grave 1 minuto por dia e ouça depois.'},
+ {en:'"Comfortable" has three syllables: COMF-ter-ble. Stress the first one.',pt:'Pronúncia: três sílabas, com força na primeira.'},
+ {en:'Stuck on a word? Describe it: "the thing you use to...". Native speakers do this too.',pt:'Esqueceu a palavra? Descreva o que ela faz.'}
+];
+const PHRASES=[
+ {g:'Passado',ic:'past',i:[['I worked on a payment system last year.','passado simples: ação concluída'],['I have worked with Kotlin for three years.','present perfect: começou antes e continua'],['I was fixing a bug when the server crashed.','passado contínuo: ação em andamento'],['I used to build mobile apps.','used to: hábito que acabou']]},
+ {g:'Presente',ic:'now',i:[['I work as a backend developer.','presente simples: fatos e rotina'],['I am learning Italian right now.','presente contínuo: acontecendo agora'],['I usually start the day with a code review.','usually, often, always: frequência']]},
+ {g:'Futuro',ic:'next',i:[['I will send you my résumé today.','will: decisão na hora, promessa'],['I am going to move to Italy next year.','going to: plano já decidido'],['I am starting a new job in March.','presente contínuo: compromisso marcado'],['In five years, I would like to lead a team.','would like: objetivo, de forma educada']]},
+ {g:'Saudações e despedidas',i:[['Hi there!','casual'],['Good morning','neutro'],['Nice to meet you','neutro'],['See you soon','casual'],['Take care','afetuoso'],['Have a great day','neutro'],['It was a pleasure speaking with you','formal']]},
+ {g:'Ganhar tempo pra pensar',i:[['Let me think for a second','neutro'],['That\'s a great question','neutro'],['How can I put this?','casual'],['Let me rephrase that','neutro']]},
+ {g:'Quando não entendeu',i:[['Sorry, could you say that again?','neutro'],['Could you speak a bit slower, please?','educado'],['What do you mean by that?','casual'],['Just to make sure I understood...','formal']]},
+ {g:'Entrevista',i:[['I\'m responsible for...','neutro'],['One of my biggest achievements was...','formal'],['I\'m a quick learner','neutro'],['I\'m excited about this opportunity','formal'],['I\'m looking forward to hearing from you','formal']]},
+ {g:'Salário e proposta',i:[['What\'s the salary range for this role?','neutro'],['I\'m expecting something in the range of...','formal'],['Is there room for negotiation?','neutro'],['What does the benefits package include?','neutro']]}
+];
+
+function cur(){
+  if(S.level!=='auto')return S.level;
+  if(S.est.length<3)return null;
+  const r=S.est.slice(-5).map(x=>LV.indexOf(x));
+  return LV[Math.round(r.reduce((a,b)=>a+b)/r.length)];
+}
+function sys(){
+  const c=cur(),scenario=(scn.m==='interview'?MODES.interview+' ':MODES.free)+scn.f;
+  const lv=c?`The learner's estimated CEFR level is ${c}. Speak at ${c} but regularly use a few words or structures from ${LV[Math.min(LV.indexOf(c)+1,5)]} and ask questions that make the learner stretch toward it.`
+            :'The learner\'s level is UNKNOWN. DIAGNOSTIC MODE: start with easy questions and raise the difficulty gradually to find the ceiling. Do not mention the diagnosis.';
+  const st=S.strict==='all'?'Correct any grammar, word-choice or unnatural-phrasing mistake, even small ones.':'Correct only mistakes that change the meaning or are clearly wrong; ignore small slips.';
+  return `You are an English speaking coach and conversation partner for a Brazilian Portuguese speaker who is preparing to work in Italy.
+SCENARIO: ${scenario}
+${lv}
+TENSE FOCUS: ${TR[tense]}
+RULES:
+- "reply" is what you say next: natural spoken English, 1-3 short sentences, ONE question at a time. No Portuguese unless the learner is clearly stuck.
+- If the user message is [START], greet briefly and ask the first question; set correction.needed=false and omit level_estimate.
+- Evaluate the learner's last message. ${st}
+- If a correction is needed: correction.needed=true, correction.right = the full corrected sentence the learner should repeat aloud (natural, same meaning, spoken style), correction.explanation = one short sentence in Brazilian Portuguese. Otherwise correction.needed=false.
+- When a mistake is about verb tense, name the tense needed in the explanation (e.g. use o passado simples: went, not go).
+- variations: 1-3 alternative natural ways to say what the learner said, or a key expression (greetings, goodbyes and common phrases especially). phrase in English, note in Brazilian Portuguese stating the register (casual, neutral, formal).
+- level_estimate: CEFR level of the learner's last message.
+Return ONLY JSON, no markdown: {"reply":string,"correction":{"needed":boolean,"right":string,"explanation":string},"variations":[{"phrase":string,"note":string}],"level_estimate":"A1|A2|B1|B2|C1|C2"}`;
+}
+
+let hist=[],busy=false,retry=null,pending=null,rec=null;
+const log=$('#log');
+function h(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4500)}
+function addMsg(k,text,vars){
+  const m=h('div','msg '+k);const t=h('div',null,text);m.append(t);
+  if(k==='bot'){t.onclick=()=>speak(text)}
+  const list=(vars||[]).filter(v=>v.phrase);
+  if(list.length){
+    const w=h('div','vars');w.hidden=true;
+    list.forEach(v=>{const b=h('button','v');b.append(h('b',null,v.phrase),h('i',null,' — '+(v.note||'')));b.onclick=()=>speak(v.phrase);w.append(b)});
+    const tg=h('button','more','Outras formas de dizer ('+list.length+')');
+    tg.onclick=()=>{w.hidden=!w.hidden;tg.textContent=w.hidden?'Outras formas de dizer ('+list.length+')':'Esconder'};
+    m.append(tg,w);
+  }
+  log.append(m);log.scrollTop=log.scrollHeight;
+}
+function lvlChip(){const c=cur();$('#lvl').textContent=c?`${c} → ${LV[Math.min(LV.indexOf(c)+1,5)]}`:'Nível: descobrindo';const m=Math.round((S.secs[dk(new Date())]||0)/60);$('#streak').textContent='Hoje: '+m+' min falando'}
+
+/* voz */
+let voice=null;
+function pick(){const v=speechSynthesis.getVoices().filter(x=>x.lang.startsWith('en'));
+  voice=v.find(x=>x.lang==='en-US'&&/premium|enhanced/i.test(x.name))||v.find(x=>/Samantha|Ava|Allison/.test(x.name))||v.find(x=>x.lang==='en-US')||v[0]||null}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=pick;pick()}
+function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=.95;speechSynthesis.speak(u)}
+const idleHint=()=>scn.timer&&!retry?'Toque e fale até o tempo acabar':'Toque para falar';
+function setMic(on){$('#mic').classList.toggle('on',on);$('#mic').innerHTML=ic(on?'stop':'mic');$('#interim').textContent=on?'Ouvindo…':idleHint()}
+/* cronômetro do 60-second challenge */
+let tm=null;
+function drawTimer(left){
+  const tot=scn.timer||60,s=Math.ceil(left);
+  $('#tmT').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('#tmFill').style.width=(left/tot*100)+'%';
+  $('#timer').classList.toggle('low',left<=10);
+}
+function showTimer(){$('#timer').hidden=!scn.timer||!!retry;if(scn.timer)drawTimer(scn.timer)}
+function timed(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Este navegador não tem reconhecimento de voz. Use o campo de texto.');return}
+  if('speechSynthesis' in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(''))}
+  tm={t0:Date.now(),parts:[],cur:'',done:false};
+  try{timedRec()}catch(e){tm=null;return}
+  setMic(true);tm.iv=setInterval(tick,250);tick();
+}
+function timedRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=true;
+  rec.onresult=e=>{if(!tm)return;let t='';for(const r of e.results)t+=r[0].transcript;tm.cur=t;
+    const all=(tm.parts.join(' ')+' '+t).trim();$('#interim').textContent=all.length>90?'…'+all.slice(-90):all};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){if(tm)tm.done=true;toast('Permita o microfone e o ditado do iPhone (Ajustes > Geral > Teclado > Ativar Ditado).')}};
+  rec.onend=()=>{rec=null;if(!tm)return;if(tm.cur.trim())tm.parts.push(tm.cur.trim());tm.cur='';
+    if(tm.done)return finishTimed();
+    try{timedRec()}catch(e){finishTimed()}};
+  rec.start();
+}
+function tick(){
+  if(!tm)return;const left=Math.max(0,(scn.timer||60)-(Date.now()-tm.t0)/1000);
+  drawTimer(left);if(left<=0)endTimed();
+}
+function endTimed(){if(!tm||tm.done)return;tm.done=true;clearInterval(tm.iv);if(rec)rec.stop();else finishTimed()}
+function stopTimer(){if(tm){clearInterval(tm.iv);tm=null}}
+function finishTimed(){
+  if(!tm)return;
+  const secs=Math.min(scn.timer||60,(Date.now()-tm.t0)/1000),text=tm.parts.join(' ').trim();
+  stopTimer();setMic(false);showTimer();
+  if(!text){toast('Não captei nada. Toque no microfone e tente de novo.');return}
+  addSecs(secs);
+  const n=text.split(/\s+/).length,wpm=Math.round(n/Math.max(secs,1)*60);
+  addMsg('me',text);addMsg('sys',`${Math.round(secs)} s · ${n} palavras · ~${wpm} palavras/min`);
+  run(text,false);
+}
+function listen(){
+  if(tm)return endTimed();
+  if(scn.timer&&!retry&&!rec){if(busy)return;if(!hist.length){toast('Toque em Começar para iniciar a conversa.');return}return timed()}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Este navegador não tem reconhecimento de voz. Use o campo de texto.');return}
+  if(rec){rec.stop();return}
+  if('speechSynthesis' in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(''))}
+  rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;
+  let last='',t0=Date.now();
+  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;last=t;$('#interim').textContent=t};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Permita o microfone e o ditado do iPhone (Ajustes > Geral > Teclado > Ativar Ditado).')};
+  rec.onend=()=>{rec=null;setMic(false);if(last.trim()){addSecs(Math.min(120,(Date.now()-t0)/1000));submit(last.trim())}};
+  try{rec.start();setMic(true)}catch(e){rec=null}
+}
+
+/* IA */
+async function ask(text){
+  hist.push({role:'user',parts:[{text}]});
+  let res;
+  try{
+    res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model)}:generateContent`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':S.key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:sys()}]},contents:hist,generationConfig:{responseMimeType:'application/json',temperature:.8}})
+    });
+  }catch(e){hist.pop();throw new Error('Sem conexão com a API. Verifique a internet.')}
+  if(!res.ok){hist.pop();const e=await res.json().catch(()=>({}));
+    throw new Error(res.status===429?'Limite do plano gratuito atingido. Espere um minuto e tente de novo.':(e.error&&e.error.message)||('Erro '+res.status))}
+  const d=await res.json();
+  const raw=((d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');
+  let r;try{r=JSON.parse(raw.replace(/^\s*```(json)?|```\s*$/g,'').trim())}catch(e){hist.pop();throw new Error('Resposta inválida da IA. Tente de novo.')}
+  hist.push({role:'model',parts:[{text:raw}]});
+  return r;
+}
+
+async function run(text,isStart){
+  busy=true;$('#interim').textContent='Pensando…';
+  try{
+    const r=await ask(text);markDay();
+    if(!isStart&&LV.includes(r.level_estimate)){S.est.push(r.level_estimate);S.est=S.est.slice(-8)}
+    (r.variations||[]).forEach(addVocab);
+    const c=r.correction;
+    if(!isStart&&c&&c.needed&&c.right){
+      S.errors.unshift({w:text,r:c.right,e:c.explanation||''});S.errors=S.errors.slice(0,200);
+      showRetry(c,r);
+    }else finish(r);
+  }catch(e){toast(e.message)}
+  busy=false;$('#interim').textContent=idleHint();lvlChip();save();
+}
+function finish(r,pre){addMsg('bot',r.reply,r.variations);speak((pre||'')+r.reply)}
+
+/* loop de correção */
+function norm(x){return x.toLowerCase().replace(/'/g,'').replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(Boolean)}
+function compare(target,said){
+  const a=norm(target),pool=norm(said),b=pool.length,miss=new Set();let m=0;
+  a.forEach(w=>{const i=pool.indexOf(w);if(i>=0){pool.splice(i,1);m++}else miss.add(w)});
+  return{score:m/Math.max(a.length,b,1),miss}
+}
+function showRetry(c,r){
+  retry={target:c.right,tries:0};pending=r;
+  drawRetry(new Set(),c.explanation);
+  speak('Not quite. Try saying: '+c.right);
+}
+function drawRetry(miss,expl){
+  const box=$('#retry');box.hidden=false;box.replaceChildren();$('#timer').hidden=true;
+  const t=h('div','t');
+  retry.target.split(/\s+/).forEach((w,i)=>{
+    const bad=miss.has(norm(w)[0]);
+    t.append(bad?h('mark',null,w):document.createTextNode(w),document.createTextNode(' '))});
+  box.append(h('small',null,'Repita em voz alta'),t);
+  if(expl)box.append(h('small',null,expl));
+  box.append(h('small',null,`Toque no microfone e repita a frase (tentativa ${retry.tries+1} de 3).`));
+}
+function hideRetry(){$('#retry').hidden=true;retry=null;showTimer();$('#interim').textContent=idleHint()}
+function handleRetry(said){
+  addMsg('me',said);
+  const{score,miss}=compare(retry.target,said);retry.tries++;
+  const p=pending,target=retry.target;
+  if(score>=.8){hideRetry();pending=null;addMsg('sys','✓ Isso mesmo!');finish(p,'Perfect. ')}
+  else if(retry.tries>=3){hideRetry();pending=null;addMsg('sys','Vamos seguir. Frase correta: '+target);finish(p)}
+  else{drawRetry(miss);speak('Almost. Again: '+target)}
+}
+
+/* entrada */
+function submit(text){
+  if(busy)return;
+  if(!hist.length&&!retry){toast('Toque em Começar para iniciar a conversa.');return}
+  if(retry)return handleRetry(text);
+  addMsg('me',text);run(text,false);
+}
+function begin(){
+  if(!S.key){toast('Cole sua chave do Gemini em Ajustes primeiro.');tab('cfg');return}
+  hist=[];retry=null;pending=null;log.replaceChildren();$('#retry').hidden=true;
+  tense=scn.tn||'mix';renderTense();$('#home').hidden=true;$('#session').hidden=false;$('#scnTitle').textContent=scn.t;
+  stopTimer();showTimer();
+  if('speechSynthesis' in window)speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+  run('[START]',true);
+}
+
+/* conteúdo e streak */
+const dk=d=>d.toLocaleDateString('sv');
+function markDay(){const k=dk(new Date());if(!S.days.includes(k)){S.days.push(k);S.days=S.days.slice(-120)}}
+function streak(){let n=0;const d=new Date();if(!S.days.includes(dk(d)))d.setDate(d.getDate()-1);while(S.days.includes(dk(d))){n++;d.setDate(d.getDate()-1)}return n}
+const tipOfDay=()=>TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+function tipCard(el,t){el.replaceChildren(h('b',null,'Tip of the day'),h('p',null,t.en),h('small',null,t.pt+' (toque para ouvir)'));el.onclick=()=>speak(t.en)}
+function renderHome(){
+  tipCard($('#tipHome'),tipOfDay());
+  const fill=(id,m)=>{const g=$(id);g.replaceChildren();SCN.filter(x=>(x.g||x.m)===m&&x!==SCN[0]).forEach(x=>{const b=h('button','row');const d=h('div');d.append(h('b',null,x.t),h('small',null,x.d));b.append(d);b.onclick=()=>{scn=x;begin()};g.append(b)})};
+  fill('#rowsT','t');fill('#rowsI','interview');fill('#rowsF','free');
+}
+/* ícones */
+const IP={
+ chat:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.2A8 8 0 1 1 21 12z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',
+ briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+ coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v1.5M12 16v1.5"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+ sliders:'<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+ past:'<path d="M11 6 5 12l6 6M19 6l-6 6 6 6"/>',
+ now:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/>',
+ next:'<path d="M13 6l6 6-6 6M5 6l6 6-6 6"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',
+ kb:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>',
+ spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'
+};
+const ic=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IP[n]+'</svg>';
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
+function group(title,ico,sub){
+  const w=h('section','grp'),hd=h('div','gh'),i=h('span','gi'),b=h('div','gb');
+  i.innerHTML=ic(ico);hd.append(i,h('h3',null,title));if(sub)hd.append(h('em',null,sub));
+  w.append(hd,b);return[w,b];
+}
+function phrase(en,note,fn,wrong){
+  const b=h('button','ph'),pb=h('div','pb');
+  if(wrong)pb.append(h('s',null,wrong),h('br'));
+  pb.append(h('b',null,en));
+  const short=note&&note.length<=14;
+  if(note&&!short)pb.append(h('small',null,note));
+  b.append(pb);
+  if(short)b.append(h('span','tag',note));
+  const sp=h('span','spk');sp.innerHTML=ic('spk');b.append(sp);
+  b.onclick=fn;return b;
+}
+function pageHead(t,sub){const d=h('div','pg');d.append(h('h2',null,t),h('p',null,sub));return d}
+function renderTips(){
+  const b=$('#tips');b.replaceChildren();
+  b.append(pageHead('Dicas e frases','Toque em qualquer frase para ouvir a pronúncia.'));
+  const t=h('div','tip');tipCard(t,tipOfDay());t.style.marginTop='0';t.style.marginBottom='18px';b.append(t);
+  const ICN=['chat','clock','help','briefcase','coin'];
+  PHRASES.forEach((p,i)=>{const[w,g]=group(p.g,(p.ic||ICN[i-3]),p.i.length+' frases');p.i.forEach(([en,n])=>g.append(phrase(en,n,()=>speak(en))));b.append(w)});
+  const[w,g]=group('Mais dicas de estudo','bulb',TIPS.length+' dicas');
+  TIPS.forEach(x=>g.append(phrase(x.en,x.pt,()=>speak(x.en))));b.append(w);
+}
+function renderVocab(){
+  const b=$('#vocab');b.replaceChildren();
+  b.append(pageHead('Caderno','Tudo o que você aprendeu nas conversas. Toque para ouvir.'));
+  let[w,g]=group('Variações','chat',S.vocab.length+' salvas');
+  if(!S.vocab.length)g.append(h('p','muted','As variações sugeridas pela IA aparecem aqui.'));
+  S.vocab.forEach(v=>g.append(phrase(v.p,v.n,()=>speak(v.p))));b.append(w);
+  [w,g]=group('Erros para revisar','help',S.errors.length+' salvos');
+  if(!S.errors.length)g.append(h('p','muted','Suas correções ficam guardadas aqui.'));
+  S.errors.forEach(e=>g.append(phrase(e.r,e.e,()=>speak(e.r),e.w)));b.append(w);
+}
+/* caderno */
+function addVocab(v){
+  if(!v||!v.phrase)return;
+  if(S.vocab.some(x=>x.p.toLowerCase()===v.phrase.toLowerCase()))return;
+  S.vocab.unshift({p:v.phrase,n:v.note||''});S.vocab=S.vocab.slice(0,300);
+}
+
+/* UI */
+function tab(n){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+n));
+  if(n==='vocab')renderVocab();
+  if(n==='tips')renderTips();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('#back').onclick=()=>{if('speechSynthesis' in window)speechSynthesis.cancel();stopTimer();if(rec)rec.stop();hist=[];hideRetry();pending=null;$('#session').hidden=true;$('#home').hidden=false;renderHome();lvlChip()};
+$('#mic').onclick=listen;
+$('#gear').onclick=()=>tab('cfg');
+$('#go').onclick=()=>{scn=SCN[0];begin()};
+$('#kb').onclick=()=>{const r=$('#txtRow');r.hidden=!r.hidden;if(!r.hidden)$('#txt').focus()};
+$('#txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#txt').value.trim()){const t=$('#txt').value.trim();$('#txt').value='';submit(t)}});
+$('#key').value=S.key;$('#model').value=S.model;$('#level').value=S.level;$('#strict').value=S.strict;
+$('#key').onchange=e=>{S.key=e.target.value.trim();save()};
+$('#model').onchange=e=>{S.model=e.target.value.trim()||'gemini-2.5-flash';save()};
+$('#level').onchange=e=>{S.level=e.target.value;save();lvlChip()};
+$('#strict').onchange=e=>{S.strict=e.target.value;save()};
+$('#wipe').onclick=()=>{if(confirm('Apagar histórico de nível, variações, erros e sequência?')){S.est=[];S.vocab=[];S.errors=[];S.days=[];save();lvlChip();renderVocab()}};
+renderHome();lvlChip();
+/* tempos verbais */
+const TN=[['mix','Misto'],['past','Passado'],['present','Presente'],['future','Futuro']];
+function renderTense(){
+  const b=$('#tn');b.replaceChildren();
+  TN.forEach(([k,l])=>{const x=h('button',k===tense?'on':null,l);x.onclick=()=>{if(k===tense)return;tense=k;renderTense();addMsg('sys','Foco: '+l+'. A próxima pergunta já segue esse tempo.')};b.append(x)});
+}
+/* tempo falado e introdução */
+function addSecs(x){const k=dk(new Date());S.secs[k]=(S.secs[k]||0)+x;save();lvlChip()}
+const OB=[
+ {t:'Você já sabe as palavras. Agora fale.',p:'A Abelingua é para quem entende bastante inglês, mas trava na hora de falar. O que funciona é falar muito, em voz alta, com correção.'},
+ {t:'Como cada conversa funciona',steps:['Você fala em inglês (ou digita).','A IA responde e conversa de verdade com você.','Se você errar, ela mostra a frase certa e você repete até acertar.','As frases novas ficam no Caderno para revisar.']},
+ {t:'Sua chave gratuita',p:'Para conversar com a IA você usa uma chave gratuita do Google.',steps:['Abra aistudio.google.com e entre com sua conta Google.','Crie uma chave em "Get API key".','Copie a chave e cole aqui embaixo.'],key:true,n:'A chave fica só no seu aparelho. Cada pessoa usa a sua, sem custo.'}
+];
+function closeOb(){S.seen=true;save();$('#ob').hidden=true}
+function showOb(i){
+  const o=$('#ob'),d=OB[i],c=h('div','obc');o.hidden=false;o.replaceChildren(c);
+  const dots=h('div','dots');OB.forEach((_,j)=>dots.append(h('i',j===i?'on':'')));
+  c.append(dots,h('h2',null,d.t));
+  if(d.p)c.append(h('p',null,d.p));
+  if(d.steps){const ol=h('ol');d.steps.forEach(x=>ol.append(h('li',null,x)));c.append(ol)}
+  let inp;
+  if(d.key){inp=h('input');inp.type='password';inp.placeholder='Cole sua chave aqui';inp.value=S.key||'';inp.autocomplete='off';c.append(inp)}
+  if(d.n)c.append(h('p','muted',d.n));
+  const row=h('div','obrow'),skip=h('button','skip','Pular'),next=h('button','cta2',i<OB.length-1?'Continuar':'Começar');
+  skip.onclick=closeOb;
+  next.onclick=()=>{if(i<OB.length-1)showOb(i+1);else{if(inp&&inp.value.trim()){S.key=inp.value.trim();$('#key').value=S.key}closeOb()}};
+  row.append(skip,next);c.append(row);
+}
+$('#intro').onclick=()=>showOb(0);
+if(!S.seen)showOb(0);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
